@@ -1,0 +1,17 @@
+{
+  "match": [
+    "app:com.microsoft.teams2"
+  ],
+  "name": "Microsoft Teams",
+  "telemetry": "opt-out",
+  "summary": "Teams sends Microsoft required diagnostic data and required service data, and also optional diagnostic data, including troubleshooting logs, unless the user turns the optional data off. Required data can't be turned off. This is based on the personal/free Teams page, so work and school accounts may be set by admin policy.",
+  "policyURL": "https://support.microsoft.com/en-US/teams/free/settings/diagnostic-data-in-microsoft-teams-free",
+  "optOut": {
+    "instructions": "In Teams desktop, select Settings and more next to your profile picture, then Settings, then Privacy. Under Extended diagnostics data, toggle it off. This stops only the optional data.",
+    "url": "https://support.microsoft.com/en-US/teams/free/settings/diagnostic-data-in-microsoft-teams-free"
+  },
+  "sources": [
+    "https://support.microsoft.com/en-US/teams/free/settings/diagnostic-data-in-microsoft-teams-free",
+    "https://support.microsoft.com/en-us/teams/personal/files-search/diagnostic-data-in-microsoft-teams-personal"
+  ]
+}
