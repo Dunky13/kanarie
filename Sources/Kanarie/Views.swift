@@ -753,7 +753,8 @@ struct SettingsView: View {
     private func saveKey() {
         guard apiKey != savedKey else { return }
         Keychain.apiKey = apiKey
-        savedKey = apiKey
+        // Read back, so a save that failed is tried again.
+        savedKey = Keychain.apiKey ?? ""
     }
 
     /// Waiting for approval, or blocked by the user, counts as on, so it can be switched off.

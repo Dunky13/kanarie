@@ -477,9 +477,14 @@ enum Keychain {
             return status == errSecSuccess ? (result as? Data).map { String(decoding: $0, as: UTF8.self) } : nil
         }
         set {
-            SecItemDelete(query as CFDictionary)
-            guard let newValue, !newValue.isEmpty else { return }
-            let status = SecItemAdd(query.merging([kSecValueData as String: Data(newValue.utf8)]) { $1 } as CFDictionary, nil)
+            guard let newValue, !newValue.isEmpty else {
+                SecItemDelete(query as CFDictionary)
+                return
+            }
+            // Updated in place, so a save that fails leaves the old key.
+            let value = [kSecValueData as String: Data(newValue.utf8)]
+            var status = SecItemUpdate(query as CFDictionary, value as CFDictionary)
+            if status == errSecItemNotFound { status = SecItemAdd(query.merging(value) { $1 } as CFDictionary, nil) }
             if status != errSecSuccess { NSLog("Kanarie: could not store the API key (\(status))") }
         }
     }
