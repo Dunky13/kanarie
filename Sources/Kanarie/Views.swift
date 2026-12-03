@@ -676,16 +676,20 @@ struct SettingsView: View {
     @AppStorage("apiModel") private var apiModel = ""
     @State private var apiKey = Keychain.apiKey ?? ""
     @FocusState private var keyFocused: Bool
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchAtLogin = Self.loginItemOn
+    /// Waiting for approval counts as on, so it can be switched off.
+    private static var loginItemOn: Bool { [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) }
 
     var body: some View {
         Form {
             Section {
                 Toggle("Start at login", isOn: Binding { launchAtLogin } set: { on in
-                    do {
-                        try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                        launchAtLogin = on
-                    } catch { NSLog("Kanarie: could not change the login item: \(error)") }
+                    launchAtLogin = on
+                    do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch {
+                        NSLog("Kanarie: could not change the login item: \(error)")
+                        // After this redraw, so the switch moves back.
+                        Task { launchAtLogin = Self.loginItemOn }
+                    }
                 })
                 Toggle("Download new findings", isOn: $refreshRules)
                 Picker("Check for new findings", selection: $refreshHours) {
@@ -725,11 +729,14 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
         // The login item can be changed in System Settings meanwhile.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            launchAtLogin = SMAppService.mainApp.status == .enabled
+            launchAtLogin = Self.loginItemOn
         }
-        .onAppear { launchAtLogin = SMAppService.mainApp.status == .enabled }
+        .onAppear { launchAtLogin = Self.loginItemOn }
         // Not on every letter: saving replaces the stored key, and a lookup could use half a key.
         .onChange(of: keyFocused) { if !keyFocused { saveKey() } }
+        .onSubmit(saveKey)
+        // Clicking the list leaves the field focused here.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in saveKey() }
         .onDisappear(perform: saveKey)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in saveKey() }
     }
