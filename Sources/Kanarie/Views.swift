@@ -30,6 +30,14 @@ extension Status {
         }
     }
 
+    /// Menus draw symbols in one colour, unless the image is not a template.
+    var menuImage: NSImage {
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(paletteColors: [.black, NSColor(color)])) ?? NSImage()
+        image.isTemplate = false
+        return image
+    }
+
     /// Worst first.
     var rank: Int { [.bad, .warn, .unknown, .ok].firstIndex(of: self) ?? 0 }
 }
@@ -83,76 +91,62 @@ let kindNames = ["app": "App", "brew": "Homebrew", "cask": "Homebrew cask", "bin
 struct MenuView: View {
     var model: AppModel
     var updater: Updater
-    @Environment(\.dismiss) private var dismiss
-    /// Holding Option turns About Kanarie into About Arie, which opens where he comes from.
-    @State private var option = false
-    @State private var flags: Any?
+    @Environment(\.openSettings) private var openSettings
     private let origin = (Bundle.main.object(forInfoDictionaryKey: "ArieOrigin") as? String).flatMap(URL.init(string:))
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Kanarie").font(.headline)
-                Spacer()
-                if model.scanning { ProgressView().controlSize(.small) }
-            }
-            if !model.items.isEmpty { Text(arie).font(.callout).foregroundStyle(.secondary) }
+        if updater.updateAvailable {
+            Button("Install Update…") { updater.checkForUpdates() }
+        }
+        // A section draws its own dividers.
+        Section(!model.items.isEmpty ? arie : model.scanning ? "Scanning installed software…" : "No software found") {
             ForEach([Status.bad, .warn, .ok, .unknown], id: \.self) { status in
-                HStack {
-                    StatusIcon(status: status).accessibilityHidden(true)
-                    Text(status.label)
-                    Spacer()
-                    Text("\(model.count(status))").monospacedDigit().foregroundStyle(.secondary)
+                Button { open(status) } label: {
+                    Label { Text(status.label) } icon: { Image(nsImage: status.menuImage) }
                 }
-                .accessibilityElement(children: .combine)
+                // macOS 27 hides menu icons that are not asked for.
+                .labelStyle(.titleAndIcon)
+                // As text: a number badge is hidden at zero.
+                .badge(Text("\(model.count(status))"))
             }
-            Divider()
-            if updater.updateAvailable {
-                Button("Install Update…") { updater.checkForUpdates() }.buttonStyle(.borderedProminent)
-            }
-            Button("Open List") {
-                NotificationCenter.default.post(name: .openMainWindow, object: nil)
-                dismiss()
-            }
-            Button("Rescan Now") { Task { await model.rescan(userInitiated: true) } }.disabled(model.scanning)
+        }
+        Button("Open List") { open(nil) }
+        Button(model.scanning ? "Scanning…" : "Rescan Now") { Task { await model.rescan(userInitiated: true) } }.disabled(model.scanning)
+        Divider()
+        Button("Settings…") {
+            // Before activating, as when the list opens.
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            openSettings()
+        }
+        .keyboardShortcut(",")
+        if !updater.updateAvailable {
             Button("Check for Updates…") { updater.checkForUpdates() }
-            // One button, so focus and a click in progress survive Option going down or up. The click reads the key itself.
-            Button(option && origin != nil ? "About Arie" : "About Kanarie") {
-                dismiss()
-                if NSEvent.modifierFlags.contains(.option), let origin {
-                    NSWorkspace.shared.open(origin)
-                    return
-                }
-                NSApp.activate(ignoringOtherApps: true)
-                let centred = NSMutableParagraphStyle()
-                centred.alignment = .center
-                // Without attributes the credits are set in Helvetica, black also in dark mode.
-                let credits = NSAttributedString(
-                    string: "Arie, the canary, does not sing. He stays quiet while nothing on your Mac phones home, and sings right back at whatever does.",
-                    attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.labelColor, .paragraphStyle: centred])
-                NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+        }
+        Button("About Kanarie", action: about)
+            // Holding Option turns it into About Arie, which opens where he comes from.
+            .modifierKeyAlternate(.option) {
+                if let origin { Button("About Arie") { NSWorkspace.shared.open(origin) } }
             }
-            Button("Quit Kanarie") { NSApp.terminate(nil) }
-        }
-        .buttonStyle(.link)
-        .padding()
-        .onAppear {
-            option = NSEvent.modifierFlags.contains(.option)
-            guard flags == nil else { return }
-            flags = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { event in
-                option = event.modifierFlags.contains(.option)
-                return event
-            }
-        }
-        .onDisappear {
-            if let flags { NSEvent.removeMonitor(flags) }
-            flags = nil
-        }
-        // Option may have changed while another app was active, where the monitor does not hear it.
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-            option = NSEvent.modifierFlags.contains(.option)
-        }
-        .frame(width: 300)
+        Divider()
+        Button("Quit Kanarie") { NSApp.terminate(nil) }.keyboardShortcut("q")
+    }
+
+    /// nil opens the list as it was left. So does an open sheet: a filter could close it, with what was typed in it.
+    private func open(_ status: Status?) {
+        model.requestedFilter = NSApp.windows.contains { $0.attachedSheet != nil } ? nil : status
+        NotificationCenter.default.post(name: .openMainWindow, object: nil)
+    }
+
+    private func about() {
+        NSApp.activate(ignoringOtherApps: true)
+        let centred = NSMutableParagraphStyle()
+        centred.alignment = .center
+        // Without attributes the credits are set in Helvetica, black also in dark mode.
+        let credits = NSAttributedString(
+            string: "Arie, the canary, does not sing. He stays quiet while nothing on your Mac phones home, and sings right back at whatever does.",
+            attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.labelColor, .paragraphStyle: centred])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 
     /// What Arie, the canary, is doing: the loudest status decides.
@@ -193,7 +187,6 @@ struct MainView: View {
     @State private var filter: Status?
     @State private var source = SourceFilter.any
     @State private var kind: String?
-    @State private var showSettings = false
     @State private var confirmBatch = false
     /// The items of an open bulk submission, kept like `pending`.
     @State private var submitting: [Item]?
@@ -351,7 +344,6 @@ struct MainView: View {
                         .disabled(lookupCandidates.isEmpty)
                 }
                 Button("Rescan", systemImage: "arrow.clockwise") { Task { await model.rescan(userInitiated: true) } }.disabled(model.scanning)
-                Button("Settings", systemImage: "gearshape") { showSettings = true }
             }
         }
         .confirmationDialog("Look up \(pending.count) items with AI?", isPresented: $confirmBatch) {
@@ -359,7 +351,13 @@ struct MainView: View {
         } message: {
             Text("A lookup sends each item's name, identifier and version to the AI backend chosen in Settings and uses your quota or credits. The items go out in groups of \(LLM.batchSize), one group at a time. Stopping ends the group that is running without an answer.\(pending.contains { model.isEdited($0.id) } ? " A new lookup replaces the changes you saved on this Mac." : "")")
         }
-        .sheet(isPresented: $showSettings) { SettingsView() }
+        // Asked for in the menu, where the counts know no search or other filters. Initial: the window may open for it.
+        // Removed items are listed too, though the menu does not count them.
+        .onChange(of: model.requestedFilter, initial: true) { _, status in
+            guard let status else { return }
+            (filter, source, kind, search) = (status, .any, nil, "")
+            model.requestedFilter = nil
+        }
         .sheet(isPresented: Binding { submitting != nil } set: { if !$0 { submitting = nil } }) { BulkSubmitView(model: model, items: submitting ?? []) }
     }
 }
@@ -665,23 +663,39 @@ private struct LogText: View {
 }
 
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("refreshRules") private var refreshRules = true
     @AppStorage("refreshHours") private var refreshHours = 24
     @AppStorage("backend") private var backend = "claude"
     @AppStorage("claudeModel") private var claudeModel = ""
     @AppStorage("apiBaseURL") private var apiBaseURL = ""
     @AppStorage("apiModel") private var apiModel = ""
-    @State private var apiKey = Keychain.apiKey ?? ""
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    // Filled when the window opens: the scene makes this view at launch, when the keychain should not be read.
+    @State private var apiKey = ""
+    /// What the field held when it was last loaded or saved, so only text changed here is saved.
+    @State private var savedKey = ""
+    @FocusState private var keyFocused: Bool
+    @State private var launchAtLogin = false
+    @State private var loginNeedsApproval = false
 
     var body: some View {
         Form {
             Section {
-                Toggle("Start at login", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, on in
-                        do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch { launchAtLogin = !on }
+                Toggle("Start at login", isOn: Binding { launchAtLogin } set: { on in
+                    launchAtLogin = on
+                    do {
+                        try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        loginNeedsApproval = on && SMAppService.mainApp.status == .requiresApproval
+                    } catch {
+                        NSLog("Kanarie: could not change the login item: \(error)")
+                        // After this redraw, so the switch moves back.
+                        Task { readLoginItem() }
                     }
+                })
+                if loginNeedsApproval {
+                    LabeledContent("macOS must allow this first") {
+                        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                }
                 Toggle("Download new findings", isOn: $refreshRules)
                 Picker("Check for new findings", selection: $refreshHours) {
                     Text("Every hour").tag(1)
@@ -703,7 +717,7 @@ struct SettingsView: View {
                 } else {
                     TextField("Base URL", text: $apiBaseURL)
                     TextField("Model", text: $apiModel)
-                    SecureField("API key", text: $apiKey)
+                    SecureField("API key", text: $apiKey).focused($keyFocused)
                 }
             } header: {
                 Text("AI lookup")
@@ -717,14 +731,36 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 520)
-        .onExitCommand { dismiss() }
-        .onDisappear { if apiKey != Keychain.apiKey ?? "" { Keychain.apiKey = apiKey } }
-        .sheetFooter {
-            HStack {
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
+        .fixedSize(horizontal: false, vertical: true)
+        // The login item can be changed in System Settings meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            readLoginItem()
         }
+        .onAppear {
+            readLoginItem()
+            apiKey = Keychain.apiKey ?? ""
+            savedKey = apiKey
+        }
+        // Not on every letter: saving replaces the stored key, and a lookup could use half a key.
+        .onChange(of: keyFocused) { if !keyFocused { saveKey() } }
+        .onSubmit(saveKey)
+        // Clicking the list leaves the field focused here.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in saveKey() }
+        .onDisappear(perform: saveKey)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in saveKey() }
+    }
+
+    private func saveKey() {
+        guard apiKey != savedKey else { return }
+        Keychain.apiKey = apiKey
+        // Read back, so a save that failed is tried again.
+        savedKey = Keychain.apiKey ?? ""
+    }
+
+    /// Waiting for approval, or blocked by the user, counts as on, so it can be switched off.
+    private func readLoginItem() {
+        loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
+        launchAtLogin = loginNeedsApproval || SMAppService.mainApp.status == .enabled
     }
 }
 
