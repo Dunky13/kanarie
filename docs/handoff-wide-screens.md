@@ -1,28 +1,30 @@
 # Handoff: the homepage on wide screens
 
-Status on 2026-12-03: built on branch `dunky13/responsive-large-screen-layout`, not merged or deployed. Merging to `main` deploys `site/` to GitHub Pages.
+Merging to `main` deploys `site/` to GitHub Pages.
 
 ## What changed
 
-- The page grows with the window: CSS `zoom` on `html`, from 1.2 at 1800px wide to 2.4 at 4600px. Below 1800px nothing is scaled. The 404 page uses the same steps.
-- Old bills, scraps and stencils hang beside the column from 1500px wide. They are hidden from screen readers. Each has its place in its `style` (`--y`, `--out`, `--turn`, `--bg`).
+- The page grows with the window: ten CSS `zoom` steps on `html`, from 1.095 at 1800x808 to 2.47 at 5406x2428. A step needs both the width and the height. The 404 page has the same steps.
+- Old bills, scraps and stencils hang beside the column from 1560px wide. They are hidden from screen readers. Each has its place in its `style` (`--y`, `--out`, `--turn`, `--bg`).
 - The wall repeats less: two see-through tiles of odd bricks (`--odd`), and damp and faded spots that repeat at other sizes. The 404 page has the odd bricks only.
-- The strip of small bills has 27 bills and reaches the window edge up to 7680px wide.
+- The strip of small bills has 27 bills.
 - At night the light is centred on the lamp.
 
 ## Evidence
 
-- Chrome 158 and WebKit 27.2, 360 to 7680px wide: no sideways scrolling, and the strip reaches the edge. At 360, 860 and 1440px the measured column, heading, poster, lamp and page height match the old page.
-- Firefox: dark screenshots of the homepage and the 404 page at 3840px only.
-- Headings and Arie's caption on the wall: lowest contrast measured 5.31 to 1 (Chrome, light and dark, 360 to 3840px).
+- Chrome 158 and WebKit 27.2, eleven window sizes from 1500x900 to 7680x4200: no sideways scrolling, the strip reaches the edge, the install button is on the first screen, no words are cut off, and the 404 page is centred without scrollbars.
+- The same browsers at 360, 641, 860 and 1440px: first bill, poster, lamp and page height match the old page.
+- Headings and Arie's caption on the wall: lowest contrast measured 5.74 to 1 (Chrome, light and dark, 360 to 3840px).
+- Firefox: screenshots of an earlier version at 3840px, dark. Not checked since.
 
 ## Known limits
 
-- Browser zoom partly cancels the scaling, because zooming in makes the window count as narrower. At 3840px, 200% zoom makes text about 1.2 times as big and 400% makes it twice as big.
+- Browser zoom partly cancels the scaling, because zooming in makes the window count as narrower. At 3840x1990, 200% zoom makes text 1.16 times as big, 300% 1.59 times and 400% 2.12 times. At some sizes 300% gives only 1.33 times.
+- Between two zoom levels text can get up to 6% smaller. Measured in Chrome with the zoom levels of Chrome, Firefox and Safari (from memory), imitated by a smaller window.
+- At 7680px the outer part of each side is bare wall.
 - The app screenshots are 1400px wide and may look soft on a wide screen with one pixel per point.
 - Chrome rejects `min()` as the size of a radial gradient and then drops the whole `background`. It accepts `min()` in the position.
 
 ## Next
 
-1. Merge the pull request when its checks and reviews pass and the maintainer agrees.
-2. After the Pages deploy, look at https://dunky13.github.io/kanarie/ on the wide screen that showed the problem.
+After the Pages deploy, look at https://dunky13.github.io/kanarie/ on the wide screen that showed the problem.

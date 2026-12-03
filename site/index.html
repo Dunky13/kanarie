@@ -37,6 +37,7 @@
   --shadow-deep: oklch(0.3 0.05 50 / 0.3);
   --wall: oklch(0.885 0.014 70);
   --light: radial-gradient(ellipse 80% 700px at 8% 0, oklch(0.99 0.05 92 / 0.6), oklch(0.99 0.04 92 / 0.2) 55%, transparent 80%);
+  --lamp: 92px;
   --bulb: oklch(0.9 0.01 90);
   --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Crect width='240' height='64' fill='oklch(0.885 0.014 70)'/%3E%3Cg fill='oklch(0.945 0.013 82)'%3E%3Crect x='1' y='1' width='58' height='30' rx='3'/%3E%3Crect x='121' y='1' width='58' height='30' rx='3'/%3E%3Crect x='31' y='33' width='58' height='30' rx='3'/%3E%3Crect x='151' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.935 0.016 76)'%3E%3Crect x='61' y='1' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='-29' y='33' width='58' height='30' rx='3'/%3E%3Crect x='211' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Crect x='181' y='1' width='58' height='30' rx='3' fill='oklch(0.955 0.011 88)'/%3E%3C/svg%3E");
   /* odd bricks, see-through, on tiles that do not line up with --bricks or with each other */
@@ -80,8 +81,8 @@
     --shadow: oklch(0.1 0.03 260 / 0.4);
     --shadow-deep: oklch(0.08 0.03 260 / 0.6);
     --wall: oklch(0.25 0.02 255);
-    /* centred on the lamp's bulb: 600px half column, 48px inset, 46px half lamp */
-    --light: radial-gradient(ellipse 60% 820px at min(50% + 506px, 100% - clamp(8px, 4vw, 48px) - 46px) 0, oklch(0.82 0.13 75 / 0.34), oklch(0.8 0.12 75 / 0.12) 50%, transparent 80%);
+    /* centred on the lamp: 600px half column, 48px inset, half a lamp */
+    --light: radial-gradient(ellipse 60% 820px at min(50% + 552px - var(--lamp) / 2, 100% - clamp(8px, 4vw, 48px) - var(--lamp) / 2) 0, oklch(0.82 0.13 75 / 0.34), oklch(0.8 0.12 75 / 0.12) 50%, transparent 80%);
     --damp: oklch(0.1 0.02 255 / 0.42);
     --faded: oklch(0.6 0.04 60 / 0.12);
     --bulb: oklch(0.95 0.11 88);
@@ -91,12 +92,19 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-/* the layout stops growing at 1200px, so from here the whole page grows with the window instead */
-@media (min-width: 1800px) { html { zoom: 1.2; } }
-@media (min-width: 2300px) { html { zoom: 1.45; } }
-@media (min-width: 2800px) { html { zoom: 1.7; } }
-@media (min-width: 3400px) { html { zoom: 2; } }
-@media (min-width: 4600px) { html { zoom: 2.4; } }
+/* the layout stops growing at 1200px, so from here the whole page grows with the window instead.
+   Each step is under 1.1 times the one before and starts 1.13 times as wide, so one browser zoom level costs at most a few percent;
+   the heights keep the install button on the first screen. */
+@media (min-width: 1800px) and (min-height: 808px) { html { zoom: 1.095; } }
+@media (min-width: 2034px) and (min-height: 913px) { html { zoom: 1.2; } }
+@media (min-width: 2298px) and (min-height: 1032px) { html { zoom: 1.31; } }
+@media (min-width: 2597px) and (min-height: 1166px) { html { zoom: 1.435; } }
+@media (min-width: 2935px) and (min-height: 1317px) { html { zoom: 1.57; } }
+@media (min-width: 3316px) and (min-height: 1489px) { html { zoom: 1.72; } }
+@media (min-width: 3747px) and (min-height: 1682px) { html { zoom: 1.885; } }
+@media (min-width: 4234px) and (min-height: 1901px) { html { zoom: 2.06; } }
+@media (min-width: 4784px) and (min-height: 2148px) { html { zoom: 2.26; } }
+@media (min-width: 5406px) and (min-height: 2428px) { html { zoom: 2.47; } }
 body {
   margin: 0;
   color: var(--ink);
@@ -235,11 +243,11 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 .street nav a:hover { text-decoration: underline; }
 .lamp {
   position: absolute; right: clamp(8px, 4vw, 48px); top: 0;
-  width: 92px; height: auto;
+  width: var(--lamp); height: auto;
   pointer-events: none;
 }
 .lamp .bulb { fill: var(--bulb); }
-@media (max-width: 640px) { .lamp { width: 62px; } }
+@media (max-width: 640px) { :root { --lamp: 62px; } }
 
 /* ---------- hero ---------- */
 .hero {
@@ -290,7 +298,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 }
 /* what was pasted and painted beside the column; only where the window leaves wall to show it */
 .edge { display: none; }
-@media (min-width: 1500px) {
+@media (min-width: 1560px) {
   .edge { display: block; position: absolute; top: var(--y); transform: rotate(var(--turn)); pointer-events: none; }
   .edge.l { right: calc(100% + var(--out)); }
   .edge.r { left: calc(100% + var(--out)); }
@@ -601,6 +609,8 @@ h1 .hl {
   display: flex;
   margin: 10px 0 0 -30px;
   transform: rotate(-1.5deg);
+  /* the middle of the window, or on smaller ones of the first eleven bills */
+  transform-origin: max(50%, 790px) 50%;
   /* on the run, not the bills: clip-path below would cut a per-bill shadow off */
   filter: drop-shadow(0 1px 1px var(--shadow)) drop-shadow(0 8px 8px var(--shadow));
 }
@@ -638,7 +648,10 @@ h1 .hl {
 }
 /* the bottom torn away by someone who wanted the space */
 .run span:nth-child(7n+4) { clip-path: polygon(0 0, 100% 0, 100% 78%, 97% 79.5%, 95% 78.5%, 91% 82%, 84% 83%, 80% 86.5%, 77% 85.5%, 69% 89%, 61% 88%, 57% 91.5%, 52% 90.5%, 47% 93%, 38% 92%, 33% 95.5%, 29% 94.5%, 20% 96.5%, 14% 95.5%, 9% 98%, 4% 97%, 0 98.5%); }
-@media (max-width: 640px) { .run span { width: 116px; height: 140px; font-size: 1.25rem; } }
+@media (max-width: 640px) {
+  .run { transform-origin: max(50%, 603px) 50%; }
+  .run span { width: 116px; height: 140px; font-size: 1.25rem; }
+}
 .nowrap { white-space: nowrap; }
 
 /* ---------- noise complaint ---------- */
@@ -959,10 +972,10 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
       <div class="ghost g1" lang="nl">ROMMELMARKT ZAT</div>
       <div class="ghost g2" lang="nl">FIETS GEVONDEN</div>
       <div class="ghost torn-r edge l" lang="nl" style="--y:9%;--out:-20px;--turn:-5deg;--bg:var(--pink)">KAMER<br>TE HUUR</div>
-      <div class="scrap edge l" style="--y:34%;--out:150px;--turn:7deg;--bg:var(--sky)"></div>
-      <div class="stencil edge l" lang="nl" style="--y:62%;--out:-10px;--turn:-4deg">SSST</div>
+      <div class="scrap edge l" style="--y:34%;--out:60px;--turn:7deg;--bg:var(--sky)"></div>
+      <div class="stencil edge l" lang="nl" style="--y:72%;--out:-10px;--turn:-4deg">SSST</div>
       <div class="ghost torn-l edge r" lang="nl" style="--y:30%;--out:-20px;--turn:4deg;--bg:var(--butter)">OUD<br>PAPIER<br>DINSDAG</div>
-      <div class="scrap edge r" style="--y:52%;--out:190px;--turn:-6deg;--bg:var(--mint)"></div>
+      <div class="scrap edge r" style="--y:52%;--out:80px;--turn:-6deg;--bg:var(--mint)"></div>
     </div>
 
     <div class="bill poster tape settle" style="--i:0">
