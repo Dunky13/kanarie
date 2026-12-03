@@ -37,8 +37,11 @@
   --shadow-deep: oklch(0.3 0.05 50 / 0.3);
   --wall: oklch(0.885 0.014 70);
   --light: radial-gradient(ellipse 80% 700px at 8% 0, oklch(0.99 0.05 92 / 0.6), oklch(0.99 0.04 92 / 0.2) 55%, transparent 80%);
+  --lamp: 92px;
   --bulb: oklch(0.9 0.01 90);
-  --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Crect width='240' height='64' fill='oklch(0.885 0.014 70)'/%3E%3Cg fill='oklch(0.945 0.013 82)'%3E%3Crect x='1' y='1' width='58' height='30' rx='3'/%3E%3Crect x='121' y='1' width='58' height='30' rx='3'/%3E%3Crect x='31' y='33' width='58' height='30' rx='3'/%3E%3Crect x='151' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.935 0.016 76)'%3E%3Crect x='61' y='1' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='-29' y='33' width='58' height='30' rx='3'/%3E%3Crect x='211' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Crect x='181' y='1' width='58' height='30' rx='3' fill='oklch(0.955 0.011 88)'/%3E%3C/svg%3E");
+  --bricks: url("bricks-light.svg");
+  --damp: oklch(0.35 0.03 60 / 0.13);
+  --faded: oklch(1 0.01 85 / 0.3);
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --round: "Arial Rounded MT Bold", "SF Pro Rounded", ui-rounded, "Avenir Next", system-ui, sans-serif;
   --marker: "Marker Felt", "Chalkboard SE", "Comic Sans MS", ui-rounded, cursive;
@@ -76,20 +79,40 @@
     --shadow: oklch(0.1 0.03 260 / 0.4);
     --shadow-deep: oklch(0.08 0.03 260 / 0.6);
     --wall: oklch(0.25 0.02 255);
-    --light: radial-gradient(ellipse 60% 820px at 86% 0, oklch(0.82 0.13 75 / 0.34), oklch(0.8 0.12 75 / 0.12) 50%, transparent 80%);
+    /* centred on the lamp: 600px half column, 48px inset, half a lamp */
+    --light: radial-gradient(ellipse 60% 820px at min(50% + 552px - var(--lamp) / 2, 100% - clamp(8px, 4vw, 48px) - var(--lamp) / 2) 0, oklch(0.82 0.13 75 / 0.34), oklch(0.8 0.12 75 / 0.12) 50%, transparent 80%);
+    --damp: oklch(0.1 0.02 255 / 0.42);
+    --faded: oklch(0.6 0.04 60 / 0.12);
     --bulb: oklch(0.95 0.11 88);
-    --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Crect width='240' height='64' fill='oklch(0.25 0.02 255)'/%3E%3Cg fill='oklch(0.31 0.025 255)'%3E%3Crect x='1' y='1' width='58' height='30' rx='3'/%3E%3Crect x='121' y='1' width='58' height='30' rx='3'/%3E%3Crect x='31' y='33' width='58' height='30' rx='3'/%3E%3Crect x='151' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.3 0.028 250)'%3E%3Crect x='61' y='1' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='-29' y='33' width='58' height='30' rx='3'/%3E%3Crect x='211' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Crect x='181' y='1' width='58' height='30' rx='3' fill='oklch(0.33 0.022 258)'/%3E%3C/svg%3E");
+    --bricks: url("bricks-dark.svg");
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* the layout stops growing at 1200px, so from here the whole page grows with the window instead.
+   Each step is under 1.1 times the one before and starts 1.13 times as wide, so one browser zoom level costs at most a few percent;
+   the heights keep the install button on the first screen. */
+@media (min-width: 1800px) and (min-height: 808px) { html { zoom: 1.095; } }
+@media (min-width: 2034px) and (min-height: 913px) { html { zoom: 1.2; } }
+@media (min-width: 2298px) and (min-height: 1032px) { html { zoom: 1.31; } }
+@media (min-width: 2597px) and (min-height: 1166px) { html { zoom: 1.435; } }
+@media (min-width: 2935px) and (min-height: 1317px) { html { zoom: 1.57; } }
+@media (min-width: 3316px) and (min-height: 1489px) { html { zoom: 1.72; } }
+@media (min-width: 3747px) and (min-height: 1682px) { html { zoom: 1.885; } }
+@media (min-width: 4234px) and (min-height: 1901px) { html { zoom: 2.06; } }
+@media (min-width: 4784px) and (min-height: 2148px) { html { zoom: 2.26; } }
+@media (min-width: 5406px) and (min-height: 2428px) { html { zoom: 2.47; } }
 body {
   margin: 0;
   color: var(--ink);
   font: 400 1.0625rem/1.5 var(--body);
-  background: var(--light), var(--bricks) var(--wall);
-  background-size: auto, 240px 64px;
+  background:
+    var(--light),
+    radial-gradient(closest-side, var(--damp), transparent) 0 0 / 1370px 1130px,
+    radial-gradient(closest-side, var(--faded), transparent) 400px 260px / 1730px 1490px,
+    /* without a size Chrome leaves the bricks out of the zoom */
+    var(--bricks) 0 0 / 1920px 1472px var(--wall);
   min-height: 100vh;
 }
 img, svg { display: block; max-width: 100%; height: auto; }
@@ -218,11 +241,11 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 .street nav a:hover { text-decoration: underline; }
 .lamp {
   position: absolute; right: clamp(8px, 4vw, 48px); top: 0;
-  width: 92px; height: auto;
+  width: var(--lamp); height: auto;
   pointer-events: none;
 }
 .lamp .bulb { fill: var(--bulb); }
-@media (max-width: 640px) { .lamp { width: 62px; } }
+@media (max-width: 640px) { :root { --lamp: 62px; } }
 
 /* ---------- hero ---------- */
 .hero {
@@ -253,6 +276,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
   bottom: 2%; left: 56%; transform: rotate(-5deg);
   padding-right: 34px;
   --crease: 96deg; --bleach: 85% 0;
+}
+.ghost.g1, .ghost.torn-l {
   --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='160'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .07' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -30 0 0 0 23.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   /* left edge ripped, bottom-right corner torn away */
   clip-path: polygon(2% 0, 100% 3%, 100% 58%, 97% 66%, 98.4% 74%, 95.2% 83%, 96% 100%, 1% 97%, 2% 86%, 0 74%, 2.6% 61%, 0.6% 47%, 2.8% 33%, 0.4% 19%, 2.2% 9%);
@@ -263,10 +288,22 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
   bottom: calc(10px + clamp(1.2rem, 4.2vw, 2.4rem)); left: -3%; transform: rotate(-3deg); background-color: var(--mint);
   padding-right: 30px;
   --crease: 84deg; --bleach: 10% 100%;
+}
+.ghost.g2, .ghost.torn-r {
   --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='160'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .06' numOctaves='3' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -30 0 0 0 23.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   /* right edge ripped where the next bill was pulled off */
   clip-path: polygon(0 4%, 100% 0, 98.2% 12%, 100% 25%, 97.4% 37%, 99.2% 51%, 96.8% 64%, 98.6% 79%, 96.2% 90%, 97.4% 100%, 0.8% 97%);
 }
+/* what was pasted and painted beside the column; only where the window leaves wall to show it */
+.edge { display: none; }
+@media (min-width: 1560px) {
+  .edge { display: block; position: absolute; top: var(--y); transform: rotate(var(--turn)); pointer-events: none; }
+  .edge.l { right: calc(100% + var(--out)); }
+  .edge.r { left: calc(100% + var(--out)); }
+}
+.ghost.edge { font-size: 1.55rem; line-height: 1.05; padding: 18px 22px; background-color: var(--bg); }
+.stencil.edge { line-height: 1.1; }
+.scrap { width: 190px; height: 240px; background: var(--noise) var(--bg); border-radius: 6px; opacity: 0.75; }
 .no-paste { position: absolute; left: clamp(10px, 3vw, 40px); bottom: 10px; z-index: 0; pointer-events: none; }
 .poster {
   --r: -1deg;
@@ -568,9 +605,10 @@ h1 .hl {
 /* ---------- a run of the same small bill, pasted edge to edge ---------- */
 .run {
   display: flex;
-  width: max-content;
   margin: 10px 0 0 -30px;
   transform: rotate(-1.5deg);
+  /* the middle of the window, or on smaller ones of the first eleven bills */
+  transform-origin: max(50%, 790px) 50%;
   /* on the run, not the bills: clip-path below would cut a per-bill shadow off */
   filter: drop-shadow(0 1px 1px var(--shadow)) drop-shadow(0 8px 8px var(--shadow));
 }
@@ -579,6 +617,7 @@ h1 .hl {
   --w: 104deg; --sun: 80% 10%;
   position: relative;
   display: grid; place-items: center;
+  flex: none;
   width: 150px; height: 180px;
   margin-left: -6px;
   padding: 14px 12px;
@@ -597,6 +636,8 @@ h1 .hl {
 .run span:nth-child(even) { transform: rotate(1.5deg) translateY(4px); margin-left: -11px; }
 .run span:nth-child(4n+1) { transform: rotate(-1.2deg) translateY(-3px); }
 .run span:nth-child(5n) { transform: rotate(2.6deg) translateY(7px); margin-left: 2px; }
+/* 27 bills are 3800px; the rest are for wider windows too short to be zoomed */
+@media (max-width: 3799px) { .run span:nth-child(n+28) { display: none; } }
 /* a top corner peeling off, its back showing */
 .run span:nth-child(4n+2) { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
 .run span:nth-child(4n+2)::after {
@@ -607,7 +648,10 @@ h1 .hl {
 }
 /* the bottom torn away by someone who wanted the space */
 .run span:nth-child(7n+4) { clip-path: polygon(0 0, 100% 0, 100% 78%, 97% 79.5%, 95% 78.5%, 91% 82%, 84% 83%, 80% 86.5%, 77% 85.5%, 69% 89%, 61% 88%, 57% 91.5%, 52% 90.5%, 47% 93%, 38% 92%, 33% 95.5%, 29% 94.5%, 20% 96.5%, 14% 95.5%, 9% 98%, 4% 97%, 0 98.5%); }
-@media (max-width: 640px) { .run span { width: 116px; height: 140px; font-size: 1.25rem; } }
+@media (max-width: 640px) {
+  .run { transform-origin: max(50%, 603px) 50%; }
+  .run span { width: 116px; height: 140px; font-size: 1.25rem; }
+}
 .nowrap { white-space: nowrap; }
 
 /* ---------- noise complaint ---------- */
@@ -927,6 +971,11 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
     <div class="ghosts" aria-hidden="true">
       <div class="ghost g1" lang="nl">ROMMELMARKT ZAT</div>
       <div class="ghost g2" lang="nl">FIETS GEVONDEN</div>
+      <div class="ghost torn-r edge l" lang="nl" style="--y:9%;--out:-20px;--turn:-5deg;--bg:var(--pink)">KAMER<br>TE HUUR</div>
+      <div class="scrap edge l" style="--y:34%;--out:60px;--turn:7deg;--bg:var(--sky)"></div>
+      <div class="stencil edge l" lang="nl" style="--y:72%;--out:-10px;--turn:-4deg">SSST</div>
+      <div class="ghost torn-l edge r" lang="nl" style="--y:30%;--out:-20px;--turn:4deg;--bg:var(--butter)">OUD<br>PAPIER<br>DINSDAG</div>
+      <div class="scrap edge r" style="--y:52%;--out:80px;--turn:-6deg;--bg:var(--mint)"></div>
     </div>
 
     <div class="bill poster tape settle" style="--i:0">
@@ -955,9 +1004,15 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
     </div>
   </section>
 
-  <div class="run" aria-hidden="true"><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span></div>
+  <div class="run" aria-hidden="true"><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span><span>Sing only when provoked</span><span>We want opt-outs</span><span>No humming after 22:00</span></div>
 
   <section class="patch complaint" aria-labelledby="complaint-h">
+    <div class="ghosts" aria-hidden="true">
+      <div class="scrap edge l" style="--y:14%;--out:-20px;--turn:-5deg;--bg:var(--butter)"></div>
+      <div class="ghost torn-r edge l" lang="nl" style="--y:52%;--out:-10px;--turn:4deg;--bg:var(--mint)">POES<br>WEG</div>
+      <div class="stencil edge r" lang="nl" style="--y:12%;--out:-20px;--turn:-3deg">STILTE<br>S.V.P.</div>
+      <div class="ghost torn-l edge r" lang="nl" style="--y:58%;--out:0px;--turn:-4deg;--bg:var(--lilac)">KOOR<br>ZOEKT<br>ALT</div>
+    </div>
     <article class="bill letter tape">
       <h2 id="complaint-h">Noise complaint</h2>
       <p class="meta">To: whatever drones in the background<br>From: Arie, canary, in your menu bar<br>About: the hum</p>
@@ -978,6 +1033,11 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
   </section>
 
   <section class="patch demands" id="colours" aria-labelledby="demands-h">
+    <div class="ghosts" aria-hidden="true">
+      <div class="ghost torn-r edge l" lang="nl" style="--y:20%;--out:-20px;--turn:-3deg;--bg:var(--peach)">BUURT-<br>FEEST</div>
+      <div class="scrap edge l" style="--y:64%;--out:20px;--turn:6deg;--bg:var(--lilac)"></div>
+      <div class="ghost torn-l edge r" lang="nl" style="--y:44%;--out:-20px;--turn:5deg;--bg:var(--sky)">SLEUTEL<br>KWIJT</div>
+    </div>
     <h2 class="painted" id="demands-h">His demands, colour-coded<small>Every item gets one of four colours. Arie has a mood for each.</small></h2>
     <div class="demands-grid">
 
@@ -1027,6 +1087,12 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
   </section>
 
   <section class="patch points" aria-labelledby="points-h">
+    <div class="ghosts" aria-hidden="true">
+      <div class="stencil edge l" lang="nl" style="--y:24%;--out:-10px;--turn:-5deg">NIET<br>FLUITEN</div>
+      <div class="ghost torn-r edge l" lang="nl" style="--y:62%;--out:-20px;--turn:3deg;--bg:var(--butter)">PIANO<br>GRATIS<br>AF TE<br>HALEN</div>
+      <div class="scrap edge r" style="--y:22%;--out:-10px;--turn:5deg;--bg:var(--pink)"></div>
+      <div class="ghost torn-l edge r" lang="nl" style="--y:60%;--out:-10px;--turn:-4deg;--bg:var(--mint)">OPPAS<br>GEZOCHT</div>
+    </div>
     <h2 class="painted" id="points-h">He points. You decide.</h2>
     <figure class="bill shot tape">
       <img src="list.png" width="1400" height="914" loading="lazy" decoding="async" alt="The Kanarie window: a list of items that send telemetry, with Homebrew selected and the steps to switch its analytics off">
@@ -1045,6 +1111,11 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
   </section>
 
   <section class="patch rules" aria-labelledby="rules-h">
+    <div class="ghosts" aria-hidden="true">
+      <div class="ghost torn-r edge l" lang="nl" style="--y:24%;--out:-10px;--turn:-4deg;--bg:var(--sky)">FIETS<br>GEZOCHT</div>
+      <div class="scrap edge r" style="--y:18%;--out:20px;--turn:-6deg;--bg:var(--butter)"></div>
+      <div class="stencil edge r" lang="nl" style="--y:70%;--out:-20px;--turn:3deg">SSST</div>
+    </div>
     <div class="bill notice">
       <h2 id="rules-h">House rules <small>for a bird with a grievance</small></h2>
       <ol>
@@ -1061,6 +1132,11 @@ footer li:nth-child(4) { transform: rotate(1.5deg); background: var(--pink); }
   </section>
 
   <section class="patch install" id="install" aria-labelledby="install-h">
+    <div class="ghosts" aria-hidden="true">
+      <div class="scrap edge l" style="--y:30%;--out:-20px;--turn:5deg;--bg:var(--pink)"></div>
+      <div class="ghost torn-r edge l" lang="nl" style="--y:62%;--out:0px;--turn:-3deg;--bg:var(--peach)">LES IN<br>ZWIJGEN</div>
+      <div class="ghost torn-l edge r" lang="nl" style="--y:34%;--out:-10px;--turn:4deg;--bg:var(--lilac)">GEEN<br>RECLAME</div>
+    </div>
     <div class="bill wanted tape">
       <h2 id="install-h">Quiet wanted<span>Take a tab. Free, for macOS 15 or later.</span></h2>
       <p class="intro">Install with Homebrew in two steps.</p>
