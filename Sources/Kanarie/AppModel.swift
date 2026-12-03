@@ -40,6 +40,8 @@ final class AppModel {
     private var openFindingsRead: Task<Void, Never>?
     private(set) var readingOpenFindings = false
     private(set) var scanning = false
+    /// The status chosen in the menu bar menu, until the list window has taken it over.
+    var requestedFilter: Status?
     private(set) var batch: Task<Void, Never>?
     /// True when the login shell could not be asked for its variables, so variable-based settings may wrongly read as "on".
     private(set) var shellFailed = false

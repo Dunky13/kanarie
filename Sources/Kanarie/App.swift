@@ -33,7 +33,7 @@ struct KanarieApp: App {
         } label: {
             MenuBarLabel(attention: model.count(.bad) + model.count(.warn))
         }
-        .menuBarExtraStyle(.window)
+        .menuBarExtraStyle(.menu)
 
         Window("Kanarie", id: "main") {
             MainView(model: model)
@@ -44,6 +44,8 @@ struct KanarieApp: App {
         .defaultSize(width: 980, height: 640)
         // A login item should start silently in the menu bar.
         .defaultLaunchBehavior(.suppressed)
+
+        Settings { SettingsView() }
     }
 }
 
