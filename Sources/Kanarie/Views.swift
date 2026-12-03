@@ -99,7 +99,7 @@ struct MenuView: View {
             Button("Install Update…") { updater.checkForUpdates() }
         }
         // A section draws its own dividers.
-        Section(model.items.isEmpty ? "Scanning installed software…" : arie) {
+        Section(!model.items.isEmpty ? arie : model.scanning ? "Scanning installed software…" : "No software found") {
             ForEach([Status.bad, .warn, .ok, .unknown], id: \.self) { status in
                 Button { open(status) } label: {
                     Label { Text(status.label) } icon: { Image(nsImage: status.menuImage) }
@@ -114,6 +114,8 @@ struct MenuView: View {
         Button(model.scanning ? "Scanning…" : "Rescan Now") { Task { await model.rescan(userInitiated: true) } }.disabled(model.scanning)
         Divider()
         Button("Settings…") {
+            // Before activating, as when the list opens.
+            NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
             openSettings()
         }
@@ -130,9 +132,9 @@ struct MenuView: View {
         Button("Quit Kanarie") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 
-    /// nil opens the list as it was left.
+    /// nil opens the list as it was left. So does an open sheet: a filter could close it, with what was typed in it.
     private func open(_ status: Status?) {
-        model.requestedFilter = status
+        model.requestedFilter = NSApp.windows.contains { $0.attachedSheet != nil } ? nil : status
         NotificationCenter.default.post(name: .openMainWindow, object: nil)
     }
 
@@ -342,7 +344,6 @@ struct MainView: View {
                         .disabled(lookupCandidates.isEmpty)
                 }
                 Button("Rescan", systemImage: "arrow.clockwise") { Task { await model.rescan(userInitiated: true) } }.disabled(model.scanning)
-                SettingsLink { Label("Settings", systemImage: "gearshape") }
             }
         }
         .confirmationDialog("Look up \(pending.count) items with AI?", isPresented: $confirmBatch) {
@@ -351,6 +352,7 @@ struct MainView: View {
             Text("A lookup sends each item's name, identifier and version to the AI backend chosen in Settings and uses your quota or credits. The items go out in groups of \(LLM.batchSize), one group at a time. Stopping ends the group that is running without an answer.\(pending.contains { model.isEdited($0.id) } ? " A new lookup replaces the changes you saved on this Mac." : "")")
         }
         // Asked for in the menu, where the counts know no search or other filters. Initial: the window may open for it.
+        // Removed items are listed too, though the menu does not count them.
         .onChange(of: model.requestedFilter, initial: true) { _, status in
             guard let status else { return }
             (filter, source, kind, search) = (status, .any, nil, "")
@@ -660,6 +662,11 @@ private struct LogText: View {
     }
 }
 
+/// Keeps the keychain unread until the window opens: the scene makes its content at launch, this makes SettingsView when shown.
+struct SettingsWindow: View {
+    var body: some View { SettingsView() }
+}
+
 struct SettingsView: View {
     @AppStorage("refreshRules") private var refreshRules = true
     @AppStorage("refreshHours") private var refreshHours = 24
@@ -668,17 +675,18 @@ struct SettingsView: View {
     @AppStorage("apiBaseURL") private var apiBaseURL = ""
     @AppStorage("apiModel") private var apiModel = ""
     @State private var apiKey = Keychain.apiKey ?? ""
+    @FocusState private var keyFocused: Bool
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         Form {
             Section {
-                Toggle("Start at login", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, on in
-                        // The switch also moves when the window reads the real state.
-                        guard on != (SMAppService.mainApp.status == .enabled) else { return }
-                        do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch { launchAtLogin = !on }
-                    }
+                Toggle("Start at login", isOn: Binding { launchAtLogin } set: { on in
+                    do {
+                        try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        launchAtLogin = on
+                    } catch { NSLog("Kanarie: could not change the login item: \(error)") }
+                })
                 Toggle("Download new findings", isOn: $refreshRules)
                 Picker("Check for new findings", selection: $refreshHours) {
                     Text("Every hour").tag(1)
@@ -700,7 +708,7 @@ struct SettingsView: View {
                 } else {
                     TextField("Base URL", text: $apiBaseURL)
                     TextField("Model", text: $apiModel)
-                    SecureField("API key", text: $apiKey)
+                    SecureField("API key", text: $apiKey).focused($keyFocused)
                 }
             } header: {
                 Text("AI lookup")
@@ -715,9 +723,19 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 520)
         .fixedSize(horizontal: false, vertical: true)
-        // The window keeps its state while closed, and the login item can be changed in System Settings meanwhile.
+        // The login item can be changed in System Settings meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
         .onAppear { launchAtLogin = SMAppService.mainApp.status == .enabled }
-        .onChange(of: apiKey) { Keychain.apiKey = apiKey }
+        // Not on every letter: saving replaces the stored key, and a lookup could use half a key.
+        .onChange(of: keyFocused) { if !keyFocused { saveKey() } }
+        .onDisappear(perform: saveKey)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in saveKey() }
+    }
+
+    private func saveKey() {
+        if apiKey != Keychain.apiKey ?? "" { Keychain.apiKey = apiKey }
     }
 }
 

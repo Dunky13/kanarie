@@ -73,7 +73,7 @@ Then check updating end to end:
 
 ```sh
 CODESIGN_IDENTITY="Developer ID Application" scripts/build-app.sh 0.0.9
-open "build/Kanarie.app"   # menu bar bird > Check for Updates…
+open "build/Kanarie.app"   # menu bar bird > Check for Updates… (or Install Update…)
 ```
 
 Expected: Sparkle offers 0.1.0, installs it and relaunches.
@@ -224,8 +224,12 @@ A finding sent from the app arrives as an issue. `scripts/accept-finding.py <iss
 
 ## After 0.1.8
 
-- **A standard menu.** The menu bar bird now opens a real macOS menu (`.menuBarExtraStyle(.menu)`). It used to open a small window with link buttons, which had no hover highlight, no arrow keys and no clear groups. Each of the four statuses is now a menu item that opens the list showing only that status. It also clears the search and the other filters, so the list fits the count. Removed items are listed too, but not counted, as before. Holding Option still turns About Kanarie into About Arie.
-- **A Settings window.** Settings is a normal window, opened from the menu, with Command-comma or with the toolbar button. Changes save at once, including the API key, so there is no Done button.
+- **A standard menu.** The menu bar bird now opens a real macOS menu (`.menuBarExtraStyle(.menu)`). It used to open a small window with link buttons. That window had no hover highlight, no arrow keys and no clear groups.
+  - Each status is now a menu item. It opens the list showing only that status, and clears the search and the other filters. The list can be longer than the count, because it also shows removed items.
+  - While a sheet is open in the list, a status only brings the list to the front. Changing the filter could close the sheet and lose what was typed.
+  - Holding Option still turns About Kanarie into About Arie.
   - macOS 27 hides menu icons unless an app asks for them. `.labelStyle(.titleAndIcon)` on the status items asks.
-  - Evidence: a test copy with its own saved state, on macOS 27. A test helper opened its real menu, and screenshots show the icons, counts, dividers and a highlighted row. The helper also chose items: a status opened the filtered list, also after the list had been closed. Settings and About opened in front. 67 tests pass.
-  - Not checked: a click on the bird itself (the test Mac hides it behind a menu bar manager), **Install Update…**, About Arie opening its link, saving an API key, VoiceOver, and macOS 15 and 26.
+- **A Settings window.** Settings is a normal window, opened from the bird's menu or with Command-comma. Apple advises against a toolbar button for Settings, so that button is gone. There is no Done button: changes save at once, and the API key saves when you leave its field, close the window or quit.
+  - The app is in the Dock and the app switcher while the list or Settings is open.
+- Evidence: a test copy with its own saved state, on macOS 27. A test helper opened the real menu, and screenshots in dark mode show the icons, counts, dividers and a highlighted row. The helper also chose items and closed windows. A status opened the right list, also after the list had been closed. The app was in the Dock with one or both windows open, and left it when both were closed. Settings and About opened in front. 67 tests pass.
+- Not checked: a click on the bird itself (the test Mac hides it), light mode, **Install Update…**, the swap to About Arie on screen and its link, Command-comma, saving an API key, the Start at login switch, the open-sheet rule, VoiceOver, macOS 15 and 26, and a build made with an older Xcode.

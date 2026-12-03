@@ -26,6 +26,8 @@ struct KanarieApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = AppModel()
     @State private var updater = Updater()
+    /// The app's own windows that are open now.
+    @State private var openWindows: Set<String> = []
 
     var body: some Scene {
         MenuBarExtra {
@@ -37,15 +39,24 @@ struct KanarieApp: App {
 
         Window("Kanarie", id: "main") {
             MainView(model: model)
-                // With the list open the app is an ordinary one, in the app switcher and the Dock. Closed, it is menu bar only again.
-                .onAppear { NSApp.setActivationPolicy(.regular) }
-                .onDisappear { NSApp.setActivationPolicy(.accessory) }
+                .onAppear { track("main", open: true) }
+                .onDisappear { track("main", open: false) }
         }
         .defaultSize(width: 980, height: 640)
         // A login item should start silently in the menu bar.
         .defaultLaunchBehavior(.suppressed)
 
-        Settings { SettingsView() }
+        Settings {
+            SettingsWindow()
+                .onAppear { track("settings", open: true) }
+                .onDisappear { track("settings", open: false) }
+        }
+    }
+
+    /// With a window open the app is an ordinary one, in the app switcher and the Dock. With none it is menu bar only again.
+    private func track(_ window: String, open: Bool) {
+        if open { openWindows.insert(window) } else { openWindows.remove(window) }
+        NSApp.setActivationPolicy(openWindows.isEmpty ? .accessory : .regular)
     }
 }
 
