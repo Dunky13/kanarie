@@ -662,11 +662,6 @@ private struct LogText: View {
     }
 }
 
-/// Keeps the keychain unread until the window opens: the scene makes its content at launch, this makes SettingsView when shown.
-struct SettingsWindow: View {
-    var body: some View { SettingsView() }
-}
-
 struct SettingsView: View {
     @AppStorage("refreshRules") private var refreshRules = true
     @AppStorage("refreshHours") private var refreshHours = 24
@@ -674,23 +669,33 @@ struct SettingsView: View {
     @AppStorage("claudeModel") private var claudeModel = ""
     @AppStorage("apiBaseURL") private var apiBaseURL = ""
     @AppStorage("apiModel") private var apiModel = ""
-    @State private var apiKey = Keychain.apiKey ?? ""
+    // Filled when the window opens: the scene makes this view at launch, when the keychain should not be read.
+    @State private var apiKey = ""
+    /// What the field held when it was last loaded or saved, so only text changed here is saved.
+    @State private var savedKey = ""
     @FocusState private var keyFocused: Bool
-    @State private var launchAtLogin = Self.loginItemOn
-    /// Waiting for approval counts as on, so it can be switched off.
-    private static var loginItemOn: Bool { [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) }
+    @State private var launchAtLogin = false
+    @State private var loginNeedsApproval = false
 
     var body: some View {
         Form {
             Section {
                 Toggle("Start at login", isOn: Binding { launchAtLogin } set: { on in
                     launchAtLogin = on
-                    do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch {
+                    do {
+                        try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        loginNeedsApproval = on && SMAppService.mainApp.status == .requiresApproval
+                    } catch {
                         NSLog("Kanarie: could not change the login item: \(error)")
                         // After this redraw, so the switch moves back.
-                        Task { launchAtLogin = Self.loginItemOn }
+                        Task { readLoginItem() }
                     }
                 })
+                if loginNeedsApproval {
+                    LabeledContent("macOS must allow this first") {
+                        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                }
                 Toggle("Download new findings", isOn: $refreshRules)
                 Picker("Check for new findings", selection: $refreshHours) {
                     Text("Every hour").tag(1)
@@ -729,9 +734,13 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
         // The login item can be changed in System Settings meanwhile.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            launchAtLogin = Self.loginItemOn
+            readLoginItem()
         }
-        .onAppear { launchAtLogin = Self.loginItemOn }
+        .onAppear {
+            readLoginItem()
+            apiKey = Keychain.apiKey ?? ""
+            savedKey = apiKey
+        }
         // Not on every letter: saving replaces the stored key, and a lookup could use half a key.
         .onChange(of: keyFocused) { if !keyFocused { saveKey() } }
         .onSubmit(saveKey)
@@ -742,7 +751,15 @@ struct SettingsView: View {
     }
 
     private func saveKey() {
-        if apiKey != Keychain.apiKey ?? "" { Keychain.apiKey = apiKey }
+        guard apiKey != savedKey else { return }
+        Keychain.apiKey = apiKey
+        savedKey = apiKey
+    }
+
+    /// Waiting for approval, or blocked by the user, counts as on, so it can be switched off.
+    private func readLoginItem() {
+        loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
+        launchAtLogin = loginNeedsApproval || SMAppService.mainApp.status == .enabled
     }
 }
 

@@ -47,7 +47,7 @@ struct KanarieApp: App {
         .defaultLaunchBehavior(.suppressed)
 
         Settings {
-            SettingsWindow()
+            SettingsView()
                 .onAppear { track("settings", open: true) }
                 .onDisappear { track("settings", open: false) }
         }
