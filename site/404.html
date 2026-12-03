@@ -10,9 +10,7 @@
 :root {
   color-scheme: light dark;
   --wall: oklch(0.885 0.014 70);
-  --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Crect width='240' height='64' fill='oklch(0.885 0.014 70)'/%3E%3Cg fill='oklch(0.945 0.013 82)'%3E%3Crect x='1' y='1' width='58' height='30' rx='3'/%3E%3Crect x='121' y='1' width='58' height='30' rx='3'/%3E%3Crect x='31' y='33' width='58' height='30' rx='3'/%3E%3Crect x='151' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.935 0.016 76)'%3E%3Crect x='61' y='1' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='-29' y='33' width='58' height='30' rx='3'/%3E%3Crect x='211' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Crect x='181' y='1' width='58' height='30' rx='3' fill='oklch(0.955 0.011 88)'/%3E%3C/svg%3E");
-  /* odd bricks, see-through, on tiles that do not line up with --bricks or with each other */
-  --odd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1020' height='448'%3E%3Cg fill='oklch(0.5 0.06 45)' fill-opacity='.11'%3E%3Crect x='511' y='353' width='58' height='30' rx='3'/%3E%3Crect x='841' y='385' width='58' height='30' rx='3'/%3E%3Crect x='211' y='161' width='58' height='30' rx='3'/%3E%3Crect x='211' y='289' width='58' height='30' rx='3'/%3E%3Crect x='481' y='65' width='58' height='30' rx='3'/%3E%3Crect x='841' y='65' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.5 0.07 255)' fill-opacity='.08'%3E%3Crect x='661' y='385' width='58' height='30' rx='3'/%3E%3Crect x='421' y='321' width='58' height='30' rx='3'/%3E%3Crect x='931' y='417' width='58' height='30' rx='3'/%3E%3Crect x='421' y='1' width='58' height='30' rx='3'/%3E%3Crect x='721' y='65' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='black' fill-opacity='.07'%3E%3Crect x='31' y='417' width='58' height='30' rx='3'/%3E%3Crect x='61' y='65' width='58' height='30' rx='3'/%3E%3Crect x='421' y='193' width='58' height='30' rx='3'/%3E%3Crect x='361' y='193' width='58' height='30' rx='3'/%3E%3Crect x='121' y='65' width='58' height='30' rx='3'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1380' height='704'%3E%3Cg fill='oklch(0.5 0.06 45)' fill-opacity='.11'%3E%3Crect x='871' y='545' width='58' height='30' rx='3'/%3E%3Crect x='391' y='161' width='58' height='30' rx='3'/%3E%3Crect x='331' y='97' width='58' height='30' rx='3'/%3E%3Crect x='1021' y='641' width='58' height='30' rx='3'/%3E%3Crect x='1231' y='161' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='841' y='577' width='58' height='30' rx='3'/%3E%3Crect x='571' y='481' width='58' height='30' rx='3'/%3E%3Crect x='1201' y='257' width='58' height='30' rx='3'/%3E%3Crect x='631' y='225' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.5 0.07 255)' fill-opacity='.08'%3E%3Crect x='841' y='449' width='58' height='30' rx='3'/%3E%3Crect x='991' y='481' width='58' height='30' rx='3'/%3E%3Crect x='871' y='289' width='58' height='30' rx='3'/%3E%3Crect x='91' y='609' width='58' height='30' rx='3'/%3E%3Crect x='1141' y='1' width='58' height='30' rx='3'/%3E%3Crect x='391' y='225' width='58' height='30' rx='3'/%3E%3Crect x='361' y='513' width='58' height='30' rx='3'/%3E%3Crect x='31' y='673' width='58' height='30' rx='3'/%3E%3Crect x='811' y='545' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='black' fill-opacity='.07'%3E%3Crect x='961' y='577' width='58' height='30' rx='3'/%3E%3Crect x='1231' y='609' width='58' height='30' rx='3'/%3E%3Crect x='241' y='65' width='58' height='30' rx='3'/%3E%3Crect x='721' y='449' width='58' height='30' rx='3'/%3E%3Crect x='961' y='65' width='58' height='30' rx='3'/%3E%3Crect x='841' y='321' width='58' height='30' rx='3'/%3E%3Crect x='421' y='641' width='58' height='30' rx='3'/%3E%3Crect x='121' y='449' width='58' height='30' rx='3'/%3E%3Crect x='121' y='257' width='58' height='30' rx='3'/%3E%3C/g%3E%3C/svg%3E");
+  --bricks: url("/kanarie/bricks-light.svg");
   --paper: oklch(0.985 0.008 95);
   --ink: oklch(0.27 0.03 265);
   --ink-soft: oklch(0.42 0.03 265);
@@ -23,7 +21,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --wall: oklch(0.25 0.02 255);
-    --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Crect width='240' height='64' fill='oklch(0.25 0.02 255)'/%3E%3Cg fill='oklch(0.31 0.025 255)'%3E%3Crect x='1' y='1' width='58' height='30' rx='3'/%3E%3Crect x='121' y='1' width='58' height='30' rx='3'/%3E%3Crect x='31' y='33' width='58' height='30' rx='3'/%3E%3Crect x='151' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Cg fill='oklch(0.3 0.028 250)'%3E%3Crect x='61' y='1' width='58' height='30' rx='3'/%3E%3Crect x='91' y='33' width='58' height='30' rx='3'/%3E%3Crect x='-29' y='33' width='58' height='30' rx='3'/%3E%3Crect x='211' y='33' width='58' height='30' rx='3'/%3E%3C/g%3E%3Crect x='181' y='1' width='58' height='30' rx='3' fill='oklch(0.33 0.022 258)'/%3E%3C/svg%3E");
+    --bricks: url("/kanarie/bricks-dark.svg");
     --paper: oklch(0.87 0.03 80);
     --ink: oklch(0.22 0.03 265);
     --ink-soft: oklch(0.33 0.03 265);
@@ -51,7 +49,7 @@ body {
   place-items: center;
   padding: 24px;
   box-sizing: border-box;
-  background: var(--odd), var(--bricks) var(--wall);
+  background: var(--bricks) 0 0 / 1920px 1472px var(--wall);
   color: var(--ink);
   font: 400 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
