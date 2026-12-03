@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes site/bricks-light.svg and site/bricks-dark.svg: the wall behind the homepage.
 
-Wildverband: long and short bricks in random order. Odd rows start a quarter brick in, so no
+Wildverband: long and short bricks in random order. Odd rows are a quarter brick over, so no
 joint sits above another. The seed is fixed, so a second run writes the same wall.
 Run: python3 scripts/bricks.py
 """
@@ -21,7 +21,7 @@ THEMES = {
 
 
 def row(rng):
-    """Lengths in short bricks that fill one row: never three of one kind in a row, also around the edge."""
+    """Lengths in short bricks that fill one row: never three of one length in a row, also around the edge."""
     while True:
         out = []
         while sum(out) < COLS:
@@ -36,9 +36,11 @@ def wall(mortar, tones):
     paths = [""] * len(tones)
     width, height = COLS * HALF, ROWS * ROW
     for r in range(ROWS):
-        x = HALF // 2 * (r % 2)
+        # a random start: otherwise every second row has a joint on the tile's edge, and the line shows
+        x = HALF // 2 * (r % 2) + HALF * rng.randrange(COLS)
         for length in row(rng):
             tone = rng.choices(range(len(tones)), [share for share, _ in tones])[0]
+            x %= width
             # the brick is drawn 3px in, and a 6px stroke with round joins gives it round corners
             starts = [x] + ([x - width] if x + length * HALF > width else [])
             for start in starts:

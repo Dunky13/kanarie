@@ -15,7 +15,7 @@ Merging to `main` deploys `site/` to GitHub Pages.
 - Chrome 158 and WebKit 27.2, eleven window sizes from 1500x900 to 7680x4200: no sideways scrolling, the strip reaches the edge, the install button is on the first screen, no words are cut off, and the 404 page is centred without scrollbars.
 - The same browsers, 14 widths from 360 to 7680px, each at heights 700, 1165, 1400 and 2100px: the strip reaches the edge and there is no sideways scrolling.
 - The same browsers at 360, 641, 860 and 1440px: first bill, poster, lamp and page height match the old page.
-- Headings and Arie's caption on the wall: lowest contrast measured 5.84 to 1 (Chrome and WebKit, light and dark, six widths from 360 to 3840px).
+- Headings and Arie's caption on the wall: lowest contrast measured 5.8 to 1 (Chrome and WebKit, worst pixel behind the text, light and dark, six widths from 360 to 3840px).
 - Firefox: one dark screenshot of the homepage at 3840px, with the wall, scaling, lamp and strip in place. The main poster was still fading in.
 
 ## Known limits
