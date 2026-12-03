@@ -7,12 +7,13 @@ Merging to `main` deploys `site/` to GitHub Pages.
 - The page grows with the window: ten CSS `zoom` steps on `html`, from 1.095 at 1800x808 to 2.47 at 5406x2428. A step needs both the width and the height. The 404 page has the same steps.
 - Old bills, scraps and stencils hang beside the column from 1560px wide. They are hidden from screen readers. Each has its place in its `style` (`--y`, `--out`, `--turn`, `--bg`).
 - The wall repeats less: two see-through tiles of odd bricks (`--odd`), and damp and faded spots that repeat at other sizes. The 404 page has the odd bricks only.
-- The strip of small bills has 27 bills.
+- The strip of small bills has 57 bills, of which 27 show in windows under 3800px wide. Wide, short windows are not scaled much, so they need the rest.
 - At night the light is centred on the lamp.
 
 ## Evidence
 
 - Chrome 158 and WebKit 27.2, eleven window sizes from 1500x900 to 7680x4200: no sideways scrolling, the strip reaches the edge, the install button is on the first screen, no words are cut off, and the 404 page is centred without scrollbars.
+- The same browsers, 14 widths from 360 to 7680px, each at heights 700, 1165, 1400 and 2100px: the strip reaches the edge and there is no sideways scrolling.
 - The same browsers at 360, 641, 860 and 1440px: first bill, poster, lamp and page height match the old page.
 - Headings and Arie's caption on the wall: lowest contrast measured 5.74 to 1 (Chrome, light and dark, 360 to 3840px).
 - Firefox: screenshots of an earlier version at 3840px, dark. Not checked since.
