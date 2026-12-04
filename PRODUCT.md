@@ -18,7 +18,7 @@ Warm, honest, cheeky. The facts are exact and plainly said; the mischief comes f
 
 ## Anti-references
 
-- Generic SaaS landing pages: centered hero, gradients, three identical feature cards, "Get started" buttons.
+- Generic SaaS landing pages: gradients, "Get started" buttons. The README is the one exception to the layout: a centered hero with Arie, a download button and a three-column summary, because it has to sell and install in one screen. It keeps the brand palette and Arie, and its buttons name what they do.
 - Privacy scare and hacker dark: black backgrounds, neon, padlocks, "they are watching you".
 - Childish: Arie is charming, but Kanarie runs commands and edits shell profiles after confirmation, so it must stay trustworthy.
 - Naming what inspired Arie: those who know, know. The only exception is the hidden Easter eggs, which link to it without a title or name (seven taps on Arie on the homepage, the browser console, the 404 page, Option on the menu's About item, and `ArieOrigin` in Info.plist).
@@ -26,7 +26,7 @@ Warm, honest, cheeky. The facts are exact and plainly said; the mischief comes f
 ## Design Principles
 
 - Practise what it preaches: no third-party requests, no trackers, no web fonts from elsewhere.
-- Facts first, Arie second: every claim comes from the README; the canary adds warmth, never vagueness.
+- Facts first, Arie second: every claim comes from the README or the docs it links to (`docs/findings.md`, `CONTRIBUTING.md`); the canary adds warmth, never vagueness.
 - Colour means something: red, yellow, green and grey are the verdicts, and canary yellow is Arie.
 - Show the real thing: screenshots and the real menu, not mock-ups of features that do not exist.
 
