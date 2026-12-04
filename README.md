@@ -1,8 +1,10 @@
 <div align="center">
 
+# Kanarie
+
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
-  <img src="docs/readme/hero-light.svg" width="760" alt="Kanarie. Arie, a yellow canary, hates the hum. He finds the apps on your Mac that send telemetry, and shows you how to switch it off.">
+  <img src="docs/readme/hero-light.svg" width="760" alt="Arie, a yellow canary with a blue shield, on his perch. Arie hates the hum. No humming on this Mac.">
 </picture></p>
 
 <p>
@@ -53,7 +55,7 @@
     <td width="33%" valign="top" align="center">
       <img src="docs/readme/icon-points.svg" width="56" alt=""><br>
       <b>He points</b><br>
-      When something sends telemetry and there is a switch, he shows what it collects, where the switch is and the command, with sources.
+      When something sends telemetry and there is a switch, he shows what it collects and how to switch it off, with sources.
     </td>
     <td width="33%" valign="top" align="center">
       <img src="docs/readme/icon-decide.svg" width="56" alt=""><br>
@@ -97,15 +99,15 @@ Uninstalling is in the [FAQ](#faq).
 
 ## His demands, colour-coded
 
-Every item gets one of four colours, and Arie has a mood for each.
+Every item gets one of four colours, and Arie has a mood for each. Items you removed get a fifth mark.
 
 | Colour | Arie says | What it means |
 | --- | --- | --- |
-| <img src="docs/readme/red.svg" width="18" alt="" align="top"> **Red** | *Stop that hum!* | Telemetry is on and no opt-out is known. Arie sings at it, loudly. |
-| <img src="docs/readme/yellow.svg" width="18" alt="" align="top"> **Yellow** | *We want opt-outs!* | Telemetry is on, or on by default where the setting cannot be read, and there is a way to switch it off. Arie ruffles his feathers and shows you where. The item shows how, with a link, and a button for the command: **Run** it, **Add** the variable it sets to your shell profile, or **Copy** it. |
-| <img src="docs/readme/green.svg" width="18" alt="" align="top"> **Green** | *Thank you for keeping it down.* | No telemetry, or you switched it off on this Mac. Arie dozes. |
-| <img src="docs/readme/grey.svg" width="18" alt="" align="top"> **Grey** | *Missing: the facts.* | Unknown. Arie cocks his head. Know the answer? Suggest a finding from the app. |
-| <img src="docs/readme/removed.svg" width="18" alt="" align="top"> **Crossed-out circle** | *Gone.* | No longer installed. Listed last, so a finding can still be submitted for it; its verdict is in the detail pane. |
+| <img src="docs/readme/red.svg" width="18" alt="cross" align="top"> **Red** | *Stop that hum!* | Telemetry is on and no opt-out is known. Arie sings at it, loudly. |
+| <img src="docs/readme/yellow.svg" width="18" alt="warning" align="top"> **Yellow** | *We want opt-outs!* | Telemetry is on, or on by default where the setting cannot be read, and there is a way to switch it off. Arie ruffles his feathers and shows you where. The item shows how, with a link, and a button for the command: **Run** it, **Add** the variable it sets to your shell profile, or **Copy** it. |
+| <img src="docs/readme/green.svg" width="18" alt="check" align="top"> **Green** | *Thank you for keeping it down.* | No telemetry, or you switched it off on this Mac. Arie dozes. |
+| <img src="docs/readme/grey.svg" width="18" alt="question mark" align="top"> **Grey** | *Missing: the facts.* | Unknown. Arie cocks his head. Know the answer? Suggest a finding from the app. |
+| <img src="docs/readme/removed.svg" width="18" alt="crossed-out circle" align="top"> **Crossed-out circle** | *Gone.* | No longer installed. Listed last, so a finding can still be submitted for it; its verdict is in the detail pane. |
 
 **Lost: one opt-out.** Last seen in an issue tracker. Answers to the name of an environment variable. Many tools collect usage data unless you opt out, and the switch is easy to miss. Kanarie keeps those switches in one folder of findings, one per app, and checks them against your Mac.
 
@@ -127,9 +129,6 @@ An item with a finding shows what it collects, whether that is switched off on t
 - **Copy** is for anything else: you paste it wherever you like.
 
 When an app's telemetry cannot be switched off, **Move to Trash…** on the app removes it. It asks first and refuses while the app or a helper inside it is running. The app's data in your Library folder, background helpers it installed elsewhere and Homebrew's record of it stay.
-
-> [!NOTE]
-> **Run** and **Add** ask first and show you the exact command or lines.
 
 </details>
 
@@ -190,6 +189,8 @@ Some apps keep their settings in a protected folder, for example Docker Desktop.
 <details>
 <summary><b>How do I uninstall it?</b></summary>
 
+If you installed the disk image, quit Kanarie and move it from Applications to the Trash. Its settings and the API key of the AI lookup stay.
+
 If you installed it with Homebrew, this removes it, with its settings and the API key of the AI lookup:
 
 ```sh
@@ -210,7 +211,7 @@ Apps kept anywhere else, iPhone and iPad apps running on a Mac, and Homebrew out
 
 ![The form to suggest a correction, filled in with the Homebrew finding](docs/screenshots/submit.png)
 
-A wrong or missing finding? Propose or correct it from the app. Kanarie checks it, then hands it to GitHub as a prefilled issue in your browser. When a finding for the item is already waiting for review, the app links to that issue instead (**Open Finding #…**), so you can add to it rather than open another. The full steps are in [FINDINGS.md](docs/findings.md).
+A wrong or missing finding? Propose or correct it from the app. Kanarie checks it, then hands it to GitHub as a prefilled issue in your browser. When a finding for the item is already waiting for review, the app links to that issue instead (**Open Finding #…**), so you can add to it rather than open another. The full steps are in [docs/findings.md](docs/findings.md).
 
 </details>
 
