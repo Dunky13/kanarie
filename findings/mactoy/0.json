@@ -1,0 +1,16 @@
+{
+  "match": [
+    "app:com.mactoy.Mactoy"
+  ],
+  "name": "Mactoy",
+  "telemetry": "none",
+  "summary": "The maintainer states that nothing about you or your drives is sent, and the package manifest's only external dependency is a compression library, with no analytics or crash-reporting SDK. The app contacts GitHub and theme hosts for Ventoy releases and themes, so those servers see your IP address; crash reports are shared only if you attach them to an issue yourself.",
+  "policyURL": "https://github.com/cashcon57/mactoy/blob/main/SECURITY.md",
+  "sources": [
+    "https://github.com/cashcon57/mactoy",
+    "https://github.com/cashcon57/mactoy/security",
+    "https://raw.githubusercontent.com/cashcon57/mactoy/main/README.md",
+    "https://raw.githubusercontent.com/cashcon57/mactoy/main/SECURITY.md",
+    "https://raw.githubusercontent.com/cashcon57/mactoy/main/Package.swift"
+  ]
+}
